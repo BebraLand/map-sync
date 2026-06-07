@@ -67,7 +67,7 @@ public class XaerosWorldMapHelperReal {
 
 			MapRegion region = mapWorld.getCurrentDimension().getLayeredMapRegions().getLeaf(caveLayer, rx, rz);
 			if (region == null) {
-				String dimId = mapWorld.getCurrentDimensionId().identifier().toString().replace(':', '_').replace('/', '_');
+				String dimId = mapWorld.getCurrentDimensionId().location().toString().replace(':', '_').replace('/', '_');
 				String safeMwId = mapWorld.getFutureMultiworldUnsynced().replace(':', '_').replace('/', '_');
 				region = new MapRegion(
 					mapWorld.getMainId(),
@@ -96,8 +96,8 @@ public class XaerosWorldMapHelperReal {
 			LevelChunk levelChunk = buildLevelChunkFromChunkTile(chunkTile, mc.level);
 
 			BlockColumn[] columns = chunkTile.columns();
-			int worldBottomY = mapProcessor.getWorld().getMinY();
-			int worldTopY = mapProcessor.getWorld().getMaxY();
+			int worldBottomY = mapProcessor.getWorld().getMinBuildHeight();
+			int worldTopY = mapProcessor.getWorld().getMaxBuildHeight();
 
 			synchronized(mapProcessor.renderThreadPauseSync) {
 				for (int x = 0; x < 16; x++) {
@@ -166,16 +166,17 @@ public class XaerosWorldMapHelperReal {
 	private static LevelChunk buildLevelChunkFromChunkTile(ChunkTile chunkTile, Level level) {
 		ChunkPos pos = new ChunkPos(chunkTile.x(), chunkTile.z());
 		int sectionCount = level.getSectionsCount();
-		int minSection = level.getMinSectionY();
+		int minSection = level.getMinSection();
 		LevelChunkSection[] sections = new LevelChunkSection[sectionCount];
 
 
 		BlockColumn[] columns = chunkTile.columns();
 
 		for (int i = 0; i < sectionCount; i++) {
-			// Creating empty containers
-			PalettedContainer<BlockState> blockStates = level.palettedContainerFactory().createForBlockStates();
-			PalettedContainer<Holder<Biome>> biomes = level.palettedContainerFactory().createForBiomes();
+			LevelChunkSection section = new LevelChunkSection(getBiomeRegistry());
+			PalettedContainer<BlockState> blockStates = section.getStates();
+			@SuppressWarnings("unchecked")
+			PalettedContainer<Holder<Biome>> biomes = (PalettedContainer<Holder<Biome>>) section.getBiomes();
 
 			for (int z = 0; z < 16; z++) {
 				for (int x = 0; x < 16; x++) {
@@ -200,7 +201,7 @@ public class XaerosWorldMapHelperReal {
 					}
 				}
 			}
-			sections[i] = new LevelChunkSection(blockStates, biomes);
+			sections[i] = section;
 		}
 
 		// Create chunk

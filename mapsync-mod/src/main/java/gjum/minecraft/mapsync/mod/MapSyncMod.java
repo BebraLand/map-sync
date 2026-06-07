@@ -39,7 +39,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,7 +49,7 @@ import org.lwjgl.glfw.GLFW;
 public final class MapSyncMod {
 	public static final Logger logger = LogManager.getLogger(MapSyncMod.class);
 
-	private static final KeyMapping.Category KEY_MAPPING_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("mapsync", "general"));
+	private static final String KEY_MAPPING_CATEGORY = "key.category.mapsync.general";
 	private static final KeyMapping OPEN_GUI_KEY = new KeyMapping(
 		"key.map-sync.openGui",
 		InputConstants.Type.KEYSYM,
@@ -139,7 +138,7 @@ public final class MapSyncMod {
 	) {
 		if (client.gameContext.getDimensionState().orElse(null) instanceof final DimensionState dimensionState) {
 			client.send(new ServerboundDimensionChangePacket(
-				dimensionState.dimension.identifier()
+				dimensionState.dimension.location()
 			));
 		}
 	}
@@ -162,7 +161,7 @@ public final class MapSyncMod {
 		final @NotNull GameContext gameContext
 	) {
 		gameContext.getSyncConnections().broadcast(new ServerboundDimensionChangePacket(
-			level.dimension().identifier()
+			level.dimension().location()
 		));
 	}
 
@@ -178,7 +177,7 @@ public final class MapSyncMod {
 		client.authState.requireWelcomed();
 		DimensionState dimension = client.gameContext.getDimensionState().orElse(null);
 		if (dimension == null) return;
-		if (!dimension.dimension.identifier().toString().equals(packet.dimension())) {
+		if (!dimension.dimension.location().toString().equals(packet.dimension())) {
 			return;
 		}
 
@@ -247,7 +246,7 @@ public final class MapSyncMod {
 			for (final var byRegionEntry : regionChunkRequests.entrySet()) {
 				final RegionPos regionPos = byRegionEntry.getKey();
 				syncConnection.send(new ServerboundCatchupRequestPacket(
-					dimensionState.dimension.identifier(),
+					dimensionState.dimension.location(),
 					(short) regionPos.x(),
 					(short) regionPos.z(),
 					byRegionEntry.getValue()

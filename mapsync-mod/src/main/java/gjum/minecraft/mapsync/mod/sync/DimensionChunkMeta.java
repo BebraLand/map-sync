@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +36,7 @@ public class DimensionChunkMeta {
 
 	DimensionChunkMeta(
 		final @NotNull GameAddress gameAddress,
-		final @NotNull Identifier dimension
+		final @NotNull ResourceLocation dimension
 	) {
 		this.gameAddress = gameAddress;
 		this.dimensionDirPath = FabricLoader.getInstance()
